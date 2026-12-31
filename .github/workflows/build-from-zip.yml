@@ -25,6 +25,9 @@ jobs:
           # Replace a Material icon name unavailable in the current Flutter SDK.
           sed -i 's/Icons\.cloud_backup_outlined/Icons.cloud_outlined/g' ERRA_ONE_Android/lib/features/dashboard/dashboard_screen.dart
 
+      - name: Apply ERRA ONE source fixes
+        run: python .github/scripts/apply_source_fixes.py
+
       - name: Set up Java
         uses: actions/setup-java@v4
         with:
