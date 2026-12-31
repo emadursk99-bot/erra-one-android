@@ -11,7 +11,7 @@ s = s.replace(
 s = s.replace("labelText: 'Tax ₹'", "labelText: 'Tax (ঐচ্ছিক) ₹', helperText: 'Tax না থাকলে ফাঁকা রাখুন'")
 s = s.replace(
     "if (discount < 0 || tax < 0 || paid < 0 || discount > _subtotal || paid > _total) { _toast('ডিসকাউন্ট, ট্যাক্স বা পেমেন্টের পরিমাণ যাচাই করুন।'); return; }",
-    "if (discount < 0 || tax < 0 || paid < 0 || discount > _subtotal) { _toast('ডিসকাউন্ট, ট্যাক্স বা পেমেন্টের পরিমাণ সঠিক নয়।'); return; }\\n    if (paid > _total) { _toast('পরিশোধের টাকা মোট বিলের চেয়ে বেশি। আদায়ের অঙ্ক ঠিক করুন।'); return; }"
+    "if (discount < 0 || tax < 0 || paid < 0 || discount > _subtotal) { _toast('ডিসকাউন্ট, ট্যাক্স বা পেমেন্টের পরিমাণ সঠিক নয়।'); return; }\n    if (paid > _total) { _toast('পরিশোধের টাকা মোট বিলের চেয়ে বেশি। আদায়ের অঙ্ক ঠিক করুন।'); return; }"
 )
 sales.write_text(s, encoding="utf-8")
 
