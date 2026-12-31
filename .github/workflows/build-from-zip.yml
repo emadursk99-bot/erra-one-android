@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - "ERRA_ONE_GitHub_Cloud_Build_v1.2.zip"
+      - ".github/scripts/apply_source_fixes.py"
       - ".github/workflows/build-from-zip.yml"
 
 permissions:
@@ -22,7 +23,6 @@ jobs:
           unzip -q ERRA_ONE_GitHub_Cloud_Build_v1.2.zip -d .
           test -f ERRA_ONE_Android/pubspec.yaml
           test -f ERRA_ONE_Android/lib/main.dart
-          # Replace a Material icon name unavailable in the current Flutter SDK.
           sed -i 's/Icons\.cloud_backup_outlined/Icons.cloud_outlined/g' ERRA_ONE_Android/lib/features/dashboard/dashboard_screen.dart
 
       - name: Apply ERRA ONE source fixes
