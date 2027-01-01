@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../core/database/app_database.dart';
 import '../records/records_screen.dart';
+import '../purchases/purchase_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -99,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     children: [
                       _ModuleTile(icon: Icons.inventory_2_outlined, title: 'পণ্য ও স্টক', onTap: _openRecords),
                       const _ModuleTile(icon: Icons.shopping_cart_outlined, title: 'বিক্রয়'),
-                      _ModuleTile(icon: Icons.shopping_bag_outlined, title: 'ক্রয়', onTap: _openRecords),
+                      _ModuleTile(icon: Icons.shopping_bag_outlined, title: 'ক্রয়', onTap: _openPurchases),
                       _ModuleTile(icon: Icons.people_outline, title: 'কাস্টমার', onTap: _openRecords),
                       const _ModuleTile(icon: Icons.account_balance_wallet_outlined, title: 'হিসাব'),
                       const _ModuleTile(icon: Icons.assessment_outlined, title: 'রিপোর্ট'),
@@ -115,6 +116,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
     );
+  }
+
+  void _openPurchases() {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => PurchaseScreen(businessId: _business)));
   }
 
   void _openRecords() {
