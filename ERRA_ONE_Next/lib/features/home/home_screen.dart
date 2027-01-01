@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../core/database/app_database.dart';
+import '../records/records_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -96,10 +97,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     crossAxisSpacing: 10,
                     childAspectRatio: 1.55,
                     children: const [
-                      _ModuleTile(icon: Icons.inventory_2_outlined, title: 'পণ্য ও স্টক'),
+                      _ModuleTile(icon: Icons.inventory_2_outlined, title: 'পণ্য ও স্টক', onTap: () => _openRecords()),
                       _ModuleTile(icon: Icons.shopping_cart_outlined, title: 'বিক্রয়'),
                       _ModuleTile(icon: Icons.shopping_bag_outlined, title: 'ক্রয়'),
-                      _ModuleTile(icon: Icons.people_outline, title: 'কাস্টমার'),
+                      _ModuleTile(icon: Icons.people_outline, title: 'কাস্টমার', onTap: () => _openRecords()),
                       _ModuleTile(icon: Icons.account_balance_wallet_outlined, title: 'হিসাব'),
                       _ModuleTile(icon: Icons.assessment_outlined, title: 'রিপোর্ট'),
                     ],
@@ -116,21 +117,29 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _openRecords() {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => RecordsScreen(
+      businessId: _business,
+      businessName: _businesses.where((b) => b['id'] == _business).firstOrNull?['name'] as String? ?? 'ERRA ONE',
+    )));
+  }
+
   void _message(String message) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 }
 
 class _ModuleTile extends StatelessWidget {
-  const _ModuleTile({required this.icon, required this.title});
+  const _ModuleTile({required this.icon, required this.title, this.onTap});
   final IconData icon;
   final String title;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) => Card(
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
-          onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+          onTap: onTap ?? () => ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text('$title বিভাগ পরবর্তী ধাপে তৈরি হবে')),
           ),
           child: Padding(
