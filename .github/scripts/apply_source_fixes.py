@@ -107,6 +107,7 @@ if "Future<void> _showProductDetails(" not in s:
     if anchor not in s:
         raise SystemExit("Purchase screen insertion point not found.")
     s = s.replace(anchor, method + anchor, 1)
+s = s.replace("TextField(controller: _paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'এখন পরিশোধ ₹'))", "TextField(controller: _paid, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'এখন পরিশোধ ₹'), onChanged: (_) => setState(() {}))")
 screen.write_text(s, encoding="utf-8")
 print("Source fixes applied.")
 
