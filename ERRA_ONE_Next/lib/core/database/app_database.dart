@@ -4,7 +4,7 @@ import 'package:sqflite/sqflite.dart';
 class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
-  static const schemaVersion = 1;
+  static const schemaVersion = 2;
   Database? _database;
 
   Future<Database> get database async {
@@ -17,9 +17,48 @@ class AppDatabase {
         await database.execute('PRAGMA foreign_keys = ON');
       },
       onCreate: _createSchema,
+      onUpgrade: _upgradeSchema,
     );
     _database = db;
     return db;
+  }
+
+
+  Future<void> _upgradeSchema(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 2) await _createPurchaseTables(db);
+  }
+
+  Future<void> _createPurchaseTables(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS purchases (
+        id TEXT PRIMARY KEY,
+        business_id TEXT NOT NULL,
+        supplier_id TEXT NOT NULL,
+        invoice_number TEXT,
+        purchased_at TEXT NOT NULL,
+        total_amount_paise INTEGER NOT NULL CHECK(total_amount_paise >= 0),
+        status TEXT NOT NULL DEFAULT 'RECEIVED',
+        created_at TEXT NOT NULL,
+        FOREIGN KEY(business_id) REFERENCES businesses(id),
+        FOREIGN KEY(supplier_id) REFERENCES suppliers(id)
+      )
+    ''');
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS purchase_lines (
+        id TEXT PRIMARY KEY,
+        purchase_id TEXT NOT NULL,
+        business_id TEXT NOT NULL,
+        product_id TEXT NOT NULL,
+        quantity_milli INTEGER NOT NULL CHECK(quantity_milli > 0),
+        unit_cost_paise INTEGER NOT NULL CHECK(unit_cost_paise >= 0),
+        line_total_paise INTEGER NOT NULL CHECK(line_total_paise >= 0),
+        FOREIGN KEY(purchase_id) REFERENCES purchases(id),
+        FOREIGN KEY(business_id) REFERENCES businesses(id),
+        FOREIGN KEY(product_id) REFERENCES products(id)
+      )
+    ''');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_stock_fifo ON stock_batches(business_id, product_id, state, received_at)');
+    await db.execute('CREATE INDEX IF NOT EXISTS idx_purchase_lines_purchase ON purchase_lines(purchase_id)');
   }
 
   Future<void> _createSchema(Database db, int version) async {
@@ -92,6 +131,7 @@ class AppDatabase {
         FOREIGN KEY(product_id) REFERENCES products(id)
       )
     ''');
+    await _createPurchaseTables(db);
     await db.execute('''
       CREATE TABLE audit_events (
         id TEXT PRIMARY KEY,
