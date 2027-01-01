@@ -9,7 +9,9 @@ void main() {
 
   testWidgets('ERRA ONE shows workspace dashboard', (tester) async {
     await tester.pumpWidget(const ErraOneApp());
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(milliseconds: 100));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('ERRA ONE'), findsOneWidget);
     expect(find.text('আপনার ব্যবসা নির্বাচন করুন'), findsOneWidget);
   });
