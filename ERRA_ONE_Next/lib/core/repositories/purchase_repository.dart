@@ -82,6 +82,49 @@ class PurchaseRepository {
     return purchaseId;
   }
 
+
+  /// Deducts quantity from the oldest available batches first.
+  /// Returns the total inventory cost in paise for the consumed quantity.
+  Future<int> consumeFifo({
+    required String businessId,
+    required String productId,
+    required int quantityMilli,
+  }) async {
+    if (quantityMilli <= 0) throw ArgumentError('পরিমাণ শূন্যের বেশি হতে হবে');
+    final db = await _db;
+    return db.transaction((txn) async {
+      final batches = await txn.query(
+        'stock_batches',
+        where: "business_id = ? AND product_id = ? AND state = 'AVAILABLE' AND remaining_qty_milli > 0",
+        whereArgs: [businessId, productId],
+        orderBy: 'received_at ASC, rowid ASC',
+      );
+      final available = batches.fold<int>(
+        0, (sum, row) => sum + (row['remaining_qty_milli'] as int));
+      if (available < quantityMilli) {
+        throw StateError('পর্যাপ্ত স্টক নেই। বর্তমান স্টক: $available milli-unit');
+      }
+      var remaining = quantityMilli;
+      var totalCost = 0;
+      for (final batch in batches) {
+        if (remaining == 0) break;
+        final batchQty = batch['remaining_qty_milli'] as int;
+        final take = batchQty < remaining ? batchQty : remaining;
+        final unitCost = batch['unit_cost_paise'] as int;
+        totalCost += (take * unitCost / 1000).round();
+        final after = batchQty - take;
+        await txn.update(
+          'stock_batches',
+          {'remaining_qty_milli': after, 'state': after == 0 ? 'DEPLETED' : 'AVAILABLE'},
+          where: 'id = ? AND business_id = ?',
+          whereArgs: [batch['id'], businessId],
+        );
+        remaining -= take;
+      }
+      return totalCost;
+    });
+  }
+
   Future<List<Map<String, Object?>>> purchaseHistory(String businessId) async {
     final db = await _db;
     return db.rawQuery('''
