@@ -1,0 +1,11 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:app/main.dart';
+
+void main() {
+  testWidgets('ERRA ONE shows workspace dashboard', (tester) async {
+    await tester.pumpWidget(const ErraOneApp());
+    await tester.pumpAndSettle();
+    expect(find.text('ERRA ONE'), findsOneWidget);
+    expect(find.text('আপনার ব্যবসা নির্বাচন করুন'), findsOneWidget);
+  });
+}
