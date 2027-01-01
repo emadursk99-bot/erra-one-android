@@ -150,9 +150,9 @@ purchase_detail_method = r'''
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                _detailRow('তারিখ', dateText),
-                _detailRow('সাপ্লায়ার', purchase['supplier_name']?.toString() ?? 'উল্লেখ নেই'),
-                _detailRow('বিল নম্বর', purchase['bill_number']?.toString() ?? 'নেই'),
+                _purchaseDetailRow('তারিখ', dateText),
+                _purchaseDetailRow('সাপ্লায়ার', purchase['supplier_name']?.toString() ?? 'উল্লেখ নেই'),
+                _purchaseDetailRow('বিল নম্বর', purchase['bill_number']?.toString() ?? 'নেই'),
                 const Divider(height: 24),
                 const Text('পণ্যের বিবরণ', style: TextStyle(fontWeight: FontWeight.w800)),
                 if (lines.isEmpty) const Padding(
@@ -167,10 +167,10 @@ purchase_detail_method = r'''
                   trailing: Text(money(line['line_total_paise']), style: const TextStyle(fontWeight: FontWeight.w800)),
                 )),
                 const Divider(height: 24),
-                _detailRow('মোট বিল', money(totalPaise)),
-                _detailRow('পরিশোধ', money(paidPaise)),
-                _detailRow('বাকি', money(totalPaise - paidPaise)),
-                _detailRow('অবস্থা', purchase['status']?.toString() ?? 'posted'),
+                _purchaseDetailRow('মোট বিল', money(totalPaise)),
+                _purchaseDetailRow('পরিশোধ', money(paidPaise)),
+                _purchaseDetailRow('বাকি', money(totalPaise - paidPaise)),
+                _purchaseDetailRow('অবস্থা', purchase['status']?.toString() ?? 'posted'),
               ],
             ),
           ),
@@ -180,7 +180,7 @@ purchase_detail_method = r'''
     );
   }
 
-  Widget _detailRow(String label, String value) => Padding(
+  Widget _purchaseDetailRow(String label, String value) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(child: Text(label, style: const TextStyle(color: Colors.grey))),
