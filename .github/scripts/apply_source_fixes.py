@@ -109,3 +109,90 @@ if "Future<void> _showProductDetails(" not in s:
     s = s.replace(anchor, method + anchor, 1)
 screen.write_text(s, encoding="utf-8")
 print("Source fixes applied.")
+
+# Make purchase history cards open their full invoice details.
+purchase_card = """return Card(child: ListTile(leading: const CircleAvatar(child: Icon(Icons.shopping_bag_outlined))"""
+purchase_card_fixed = """return Card(child: ListTile(onTap: () => _showPurchaseDetails(p), leading: const CircleAvatar(child: Icon(Icons.shopping_bag_outlined))"""
+if purchase_card in s:
+    s = s.replace(purchase_card, purchase_card_fixed, 1)
+elif purchase_card_fixed not in s:
+    raise SystemExit("Purchase history card insertion point not found.")
+
+purchase_detail_method = r'''
+  Future<void> _showPurchaseDetails(Map<String, Object?> purchase) async {
+    final db = await ErraDatabase.instance.database;
+    final purchaseId = purchase['id'].toString();
+    final lines = await db.rawQuery(
+      '''SELECT pi.description, pi.quantity, pi.unit_cost_paise, pi.line_total_paise,
+                p.sku, p.unit
+         FROM purchase_items pi
+         LEFT JOIN products p ON p.id = pi.product_id
+         WHERE pi.purchase_id = ?
+         ORDER BY pi.rowid''',
+      [purchaseId],
+    );
+    if (!mounted) return;
+    final totalPaise = (purchase['total_paise'] as num?)?.toInt() ?? 0;
+    final paidPaise = (purchase['paid_paise'] as num?)?.toInt() ?? 0;
+    final created = DateTime.tryParse(purchase['created_at']?.toString() ?? '');
+    final dateText = created == null ? 'তারিখ নেই' : DateFormat('dd-MM-yyyy, hh:mm a').format(created.toLocal());
+    String money(Object? value) => _money.format(((value as num?) ?? 0) / 100);
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(purchase['bill_number']?.toString().isNotEmpty == true
+            ? 'ক্রয় বিল: ${purchase['bill_number']}'
+            : 'ক্রয় বিস্তারিত'),
+        content: SizedBox(
+          width: 480,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _detailRow('তারিখ', dateText),
+                _detailRow('সাপ্লায়ার', purchase['supplier_name']?.toString() ?? 'উল্লেখ নেই'),
+                _detailRow('বিল নম্বর', purchase['bill_number']?.toString() ?? 'নেই'),
+                const Divider(height: 24),
+                const Text('পণ্যের বিবরণ', style: TextStyle(fontWeight: FontWeight.w800)),
+                if (lines.isEmpty) const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Text('এই ক্রয়ে কোনো পণ্যের লাইন পাওয়া যায়নি।'),
+                ),
+                ...lines.map((line) => ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(line['description']?.toString() ?? 'পণ্য'),
+                  subtitle: Text('SKU: ${line['sku'] ?? 'নেই'} • পরিমাণ: ${line['quantity']} ${line['unit'] ?? 'pcs'}\nএকক মূল্য: ${money(line['unit_cost_paise'])}'),
+                  isThreeLine: true,
+                  trailing: Text(money(line['line_total_paise']), style: const TextStyle(fontWeight: FontWeight.w800)),
+                )),
+                const Divider(height: 24),
+                _detailRow('মোট বিল', money(totalPaise)),
+                _detailRow('পরিশোধ', money(paidPaise)),
+                _detailRow('বাকি', money(totalPaise - paidPaise)),
+                _detailRow('অবস্থা', purchase['status']?.toString() ?? 'posted'),
+              ],
+            ),
+          ),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('বন্ধ করুন'))],
+      ),
+    );
+  }
+
+  Widget _detailRow(String label, String value) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Expanded(child: Text(label, style: const TextStyle(color: Colors.grey))),
+      const SizedBox(width: 8),
+      Expanded(child: Text(value, textAlign: TextAlign.end, style: const TextStyle(fontWeight: FontWeight.w700))),
+    ]),
+  );
+
+'''
+if "Future<void> _showPurchaseDetails(" not in s:
+    anchor = "  Future<void> _newPurchase() async {"
+    if anchor not in s:
+        raise SystemExit("Purchase details insertion point not found.")
+    s = s.replace(anchor, purchase_detail_method + anchor, 1)
+screen.write_text(s, encoding="utf-8")
