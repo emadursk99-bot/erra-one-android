@@ -123,12 +123,12 @@ purchase_detail_method = r'''
     final db = await ErraDatabase.instance.database;
     final purchaseId = purchase['id'].toString();
     final lines = await db.rawQuery(
-      '''SELECT pi.description, pi.quantity, pi.unit_cost_paise, pi.line_total_paise,
+      """SELECT pi.description, pi.quantity, pi.unit_cost_paise, pi.line_total_paise,
                 p.sku, p.unit
          FROM purchase_items pi
          LEFT JOIN products p ON p.id = pi.product_id
          WHERE pi.purchase_id = ?
-         ORDER BY pi.rowid''',
+         ORDER BY pi.rowid""",
       [purchaseId],
     );
     if (!mounted) return;
