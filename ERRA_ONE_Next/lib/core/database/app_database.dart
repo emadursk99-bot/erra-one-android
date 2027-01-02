@@ -4,7 +4,7 @@ import 'package:sqflite/sqflite.dart';
 class AppDatabase {
   AppDatabase._();
   static final AppDatabase instance = AppDatabase._();
-  static const schemaVersion = 2;
+  static const schemaVersion = 3;
   Database? _database;
 
   Future<Database> get database async {
@@ -26,6 +26,7 @@ class AppDatabase {
 
   Future<void> _upgradeSchema(Database db, int oldVersion, int newVersion) async {
     if (oldVersion < 2) await _createPurchaseTables(db);
+    if (oldVersion < 3) await _createUsersTable(db);
   }
 
   Future<void> _createPurchaseTables(Database db) async {
@@ -61,7 +62,21 @@ class AppDatabase {
     await db.execute('CREATE INDEX IF NOT EXISTS idx_purchase_lines_purchase ON purchase_lines(purchase_id)');
   }
 
+  Future<void> _createUsersTable(Database db) async {
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS users (
+        id TEXT PRIMARY KEY,
+        name TEXT NOT NULL,
+        phone TEXT,
+        email TEXT,
+        active INTEGER NOT NULL DEFAULT 1,
+        created_at TEXT NOT NULL
+      )
+    ''');
+  }
+
   Future<void> _createSchema(Database db, int version) async {
+    await _createUsersTable(db);
     await db.execute('''
       CREATE TABLE businesses (
         id TEXT PRIMARY KEY,
