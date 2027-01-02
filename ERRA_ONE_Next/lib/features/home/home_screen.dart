@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../core/database/app_database.dart';
 import '../records/records_screen.dart';
 import '../purchases/purchase_screen.dart';
+import '../team/team_settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -39,7 +40,7 @@ class _HomeScreenState extends State<HomeScreen> {
         actions: [
           IconButton(
             tooltip: 'সেটিংস',
-            onPressed: () => _message('সেটিংস পরবর্তী ধাপে যুক্ত হবে'),
+            onPressed: _openTeamSettings,
             icon: const Icon(Icons.settings_outlined),
           ),
         ],
@@ -104,6 +105,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       _ModuleTile(icon: Icons.people_outline, title: 'কাস্টমার', onTap: _openRecords),
                       const _ModuleTile(icon: Icons.account_balance_wallet_outlined, title: 'হিসাব'),
                       const _ModuleTile(icon: Icons.assessment_outlined, title: 'রিপোর্ট'),
+                      _ModuleTile(icon: Icons.groups_outlined, title: 'Owner / Team', onTap: _openTeamSettings),
                     ],
                   ),
                   const SizedBox(height: 16),
@@ -116,6 +118,13 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
     );
+  }
+
+  void _openTeamSettings() {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => TeamSettingsScreen(
+      businessId: _business,
+      businessName: _businesses.where((b) => b['id'] == _business).firstOrNull?['name'] as String? ?? 'ERRA ONE',
+    )));
   }
 
   void _openPurchases() {
